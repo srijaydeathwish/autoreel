@@ -52,8 +52,6 @@ import { Motion } from 'motion-v'
           <NuxtLink
             to="/upload"
             class="bg-gradient-to-r from-blue-500 to-purple-600 text-white font-semibold py-4 px-10 rounded-full text-lg transition-all shadow-lg inline-block"
-            @mouseover.native="() => $el.style.transform = 'scale(1.05)'"
-            @mouseleave.native="() => $el.style.transform = ''"
           >
             Get Started
           </NuxtLink>
