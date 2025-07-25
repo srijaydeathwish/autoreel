@@ -23,7 +23,7 @@ import { Motion } from 'motion-v'
           class="w-1 h-32 mx-0.5 bg-blue-400"
         />
       </div>
-
+      
       <div class="relative max-w-4xl mx-auto">
         <Motion
           tag="h1"
