@@ -1,0 +1,252 @@
+{
+  "app": {
+    "name": "AutoReel Studio",
+    "positioning": "A musician-first short-form video workflow that replaces messy editor timelines with fast audio-video sync, polished preset styling, and export flows built for Reels, Shorts, and TikTok.",
+    "core_promise": "Upload phone video and clean studio audio, sync them reliably, preview instantly, style the reel, and export a post-ready vertical clip without opening Premiere or DaVinci."
+  },
+  "product_direction": {
+    "audience": [
+      "Independent musicians",
+      "Cover artists",
+      "Instrumental creators",
+      "Singers posting vertical performance content",
+      "Small creator teams managing repeat reel production"
+    ],
+    "principles": [
+      "Musician-first language, not generic AI SaaS copy",
+      "Fast path for first successful reel under 3 minutes",
+      "Manual control available, but automation should handle the boring parts",
+      "Single clear workflow: upload → sync → style → preview → export",
+      "Reliable preview and export matter more than flashy features"
+    ]
+  },
+  "current_issues": {
+    "design": [
+      "Current UI feels basic and too generic/purple",
+      "Needs a more premium Framer-tier aesthetic with stronger typography, cleaner spacing, richer surface hierarchy, and more intentional motion",
+      "Landing and app surfaces should feel editorial and music-tool adjacent, not AI-template SaaS"
+    ],
+    "syncing": [
+      "Audio-video sync is failing in real use",
+      "App shows 'failed to extract audio' and FFmpeg-related errors",
+      "Preview sync does not consistently apply chosen offset",
+      "Current sync flow feels fragile and hard to trust"
+    ]
+  },
+  "design_direction": {
+    "visual_tone": [
+      "Framer-tier but restrained",
+      "Minimal, sharp, premium, and editorial",
+      "Closer to modern music tooling than generic startup landing pages"
+    ],
+    "avoid": [
+      "Generic purple gradients",
+      "AI-looking blobs and glowing backgrounds",
+      "Overuse of centered layouts",
+      "Template-like 3 equal feature cards with icon circles"
+    ],
+    "preferred_ui_character": {
+      "palette": "Neutral graphite, warm off-black, soft stone, and one controlled accent like muted teal or electric lime only for actions and status",
+      "type": "Distinctive display font for headings paired with a clean sans for product UI",
+      "layout": "Asymmetric hero, modular panels, bento sections where useful, left-aligned content by default",
+      "motion": "Subtle transitions, polished panel reveals, tactile hover states, no gimmicky animation",
+      "imagery": "Real waveform/timeline visuals, export mockups, creator workflow screenshots, not abstract AI art"
+    },
+    "page_feel": {
+      "landing": "Editorial product page that makes the workflow look premium and trustworthy",
+      "app": "High-clarity studio workspace with fewer distractions and stronger visual hierarchy"
+    }
+  },
+  "tech_stack": {
+    "frontend": "Nuxt 3",
+    "ui": "Tailwind CSS v4 + shadcn-vue",
+    "state": "Pinia or composables for transient editing/session state",
+    "backend": "Nuxt Nitro server for media probing, extraction, sync analysis, and export jobs",
+    "media_processing": [
+      "FFmpeg server-side for extraction, trimming, muxing, offset application, and export",
+      "ffprobe for media inspection and stream validation",
+      "Optional waveform generation via precomputed peaks",
+      "Optional future auto-sync using audio correlation / fingerprint matching"
+    ]
+  },
+  "workflow": [
+    {
+      "step": "Upload",
+      "goal": "Accept video and studio audio, validate them immediately, and detect issues before user moves forward"
+    },
+    {
+      "step": "Sync",
+      "goal": "Auto-sync when possible, otherwise allow precise manual offset with full-range controls and immediate feedback"
+    },
+    {
+      "step": "Style",
+      "goal": "Apply musician-friendly presets, crop modes, caption-safe guides, and branding options"
+    },
+    {
+      "step": "Preview",
+      "goal": "Play one combined synced preview with offset applied accurately"
+    },
+    {
+      "step": "Export",
+      "goal": "Render stable short-form output with visible progress and downloadable result"
+    }
+  ],
+  "core_features": {
+    "upload_intake": {
+      "features": [
+        "Video upload with support messaging for MP4/MOV",
+        "Audio upload with support messaging for WAV/MP3",
+        "Immediate validation of codec, duration, bitrate, sample rate, and missing audio streams",
+        "Preflight diagnostics panel before sync starts"
+      ],
+      "system_behavior": [
+        "Inspect video with ffprobe on upload",
+        "Check whether video has an embedded audio stream before attempting extraction",
+        "Normalize unsupported or inconsistent audio inputs into a stable intermediate format before sync"
+      ]
+    },
+    "sync_engine": {
+      "manual_sync": [
+        "Waveform view for visual alignment only, no redundant playback controls",
+        "Offset input in milliseconds and seconds",
+        "Wide offset range such as -15s to +15s or dynamic range based on media duration",
+        "Drag, nudge, and keyboard step adjustments",
+        "Optional snap points for transients/beats"
+      ],
+      "auto_sync": [
+        "Try automatic alignment by comparing extracted guide audio from video against uploaded studio audio",
+        "Return estimated confidence score",
+        "If confidence is low, keep manual sync as primary fallback"
+      ],
+      "preview_logic": [
+        "One unified preview player",
+        "Offset is applied in preview immediately after any change",
+        "Preview should support play-from-cursor and repeat small section around sync point"
+      ]
+    },
+    "styling_and_output": {
+      "features": [
+        "Vertical crop presets for Reels/Shorts/TikTok",
+        "Safe zone overlays for captions and UI",
+        "Tone presets for music content rather than generic filters",
+        "Optional intro/outro title card",
+        "Thumbnail frame selection",
+        "Export presets optimized for social posting"
+      ]
+    }
+  },
+  "beneficial_saas_features": {
+    "first_run_experience": [
+      "Guided sample project so users can understand sync without uploading their own files first",
+      "Preset-based onboarding that asks what kind of creator they are: singer, guitarist, band, piano, cover artist"
+    ],
+    "repeat_usage": [
+      "Saved style presets per creator",
+      "Remember last-used export settings within session/account",
+      "Duplicate previous project to create content batches faster"
+    ],
+    "trust_features": [
+      "Preflight health check explaining why a file may fail before processing",
+      "Readable error copy instead of raw FFmpeg messages",
+      "Processing logs panel with simplified and advanced views"
+    ],
+    "collaboration_and_growth": [
+      "Project history with status badges",
+      "Draft exports and versioned edits",
+      "Shareable preview link for collaborators or clients",
+      "Watermarked free exports with premium upgrade path later"
+    ],
+    "creator_specific_additions": [
+      "Beat marker or transient marker helper",
+      "Hook preview mode for first 3 seconds of reel",
+      "Caption-safe composition guide",
+      "Simple branding lockup: artist name + song title + social handle",
+      "Batch export queue for multiple takes of the same song"
+    ]
+  },
+  "sync_failure_debug_context": {
+    "likely_causes_to_handle": [
+      "Uploaded video has no readable audio stream",
+      "Codec/container mismatch causing FFmpeg extraction failure",
+      "Browser/client-side FFmpeg instability on larger files",
+      "Inconsistent sample rates between guide audio and uploaded studio audio",
+      "Temporary file path or permission issues on server",
+      "Using stream mapping assumptions that fail for some phone videos"
+    ],
+    "required_fixes": [
+      "Move extraction and sync-critical processing to server-side Nitro endpoints if still client-bound",
+      "Always run ffprobe first and branch logic based on actual streams",
+      "Transcode guide audio to a normalized wav format before analysis",
+      "Store intermediate processing state and clear job-level errors",
+      "Return structured error codes such as NO_AUDIO_STREAM, EXTRACT_FAILED, UNSUPPORTED_CODEC, SYNC_CONFIDENCE_LOW",
+      "Show user-friendly recovery actions in UI"
+    ],
+    "preview_rules": [
+      "Preview cannot rely on separate unsynced media elements",
+      "Use a single synced playback model where offset changes are reflected immediately",
+      "If manual sync changes, playback restarts from a clean synchronized point"
+    ]
+  },
+  "recommended_components": [
+    {
+      "name": "UploadPanel",
+      "purpose": "Accept files, validate formats, and show preflight diagnostics"
+    },
+    {
+      "name": "MediaHealthCard",
+      "purpose": "Show codec, duration, sample rate, stream presence, and processing warnings"
+    },
+    {
+      "name": "WaveformSyncStage",
+      "purpose": "Show waveform/timeline with drag-to-align behavior and precision offset controls"
+    },
+    {
+      "name": "SyncInspector",
+      "purpose": "Display auto-sync confidence, detected offset, and retry/manual fallback actions"
+    },
+    {
+      "name": "UnifiedPreviewPlayer",
+      "purpose": "Play one synced output preview with loop and playhead controls"
+    },
+    {
+      "name": "StylePresetPanel",
+      "purpose": "Apply layout, tone, branding, and crop presets"
+    },
+    {
+      "name": "ExportDrawer",
+      "purpose": "Choose output settings, track progress, and download final reel"
+    },
+    {
+      "name": "ProjectHistory",
+      "purpose": "List drafts, exports, statuses, and duplicated versions"
+    }
+  ],
+  "landing_page_sections": [
+    "Editorial hero with product preview and trust statement",
+    "How it works section with actual workflow frames instead of generic icon cards",
+    "Before/after sync demonstration",
+    "Preset showcase for music styles",
+    "Reliability section focused on no-NLE workflow and fast export",
+    "CTA tied to first reel creation"
+  ],
+  "app_experience_notes": [
+    "Use fewer but better surfaces; emphasize hierarchy through contrast and spacing",
+    "Primary CTA should always reflect current next step",
+    "Keep technical details available but not noisy",
+    "Make failure recovery obvious at every processing stage",
+    "Use musician-centric copy such as vocal take, studio audio, performance clip, final reel"
+  ],
+  "non_goals_for_now": [
+    "Full social publishing integrations",
+    "Advanced team permissions",
+    "AI video generation",
+    "Heavy timeline editing like a full NLE"
+  ],
+  "success_metrics": [
+    "First successful sync rate",
+    "Median time from upload to preview",
+    "Export completion rate",
+    "Manual sync correction rate after auto-sync",
+    "Percentage of users creating a second project"
+  ]
+}

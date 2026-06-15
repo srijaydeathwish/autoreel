@@ -1,15 +1,13 @@
 <template>
-  <div class="relative w-full" style="max-width: 700px;">
+  <div class="relative w-full overflow-hidden rounded-2xl bg-zinc-950 border border-zinc-800/80 h-24">
+    <!-- Drag overlay -->
     <div
       ref="waveform"
-      class="w-full h-24 bg-gray-900 rounded cursor-grab"
+      class="w-full h-full cursor-grab active:cursor-grabbing transition-transform duration-75"
       @mousedown="onDragStart"
       @touchstart="onDragStart"
       :style="{ transform: `translateX(${offset * pxPerMs}px)` }"
     ></div>
-    <div class="absolute top-0 left-0 w-full flex justify-center pointer-events-none">
-      <span class="text-cyan-300 bg-gray-900/80 px-2 py-1 rounded mt-2 text-xs font-mono">Offset: {{ offset }} ms</span>
-    </div>
   </div>
 </template>
 
@@ -19,7 +17,9 @@ import WaveSurfer from 'wavesurfer.js'
 
 const props = defineProps({
   audioUrl: String,
-  offset: { type: Number, default: 0 }
+  offset: { type: Number, default: 0 },
+  waveColor: { type: String, default: '#3f3f46' }, // zinc-700
+  progressColor: { type: String, default: '#a3e635' } // lime-400
 })
 const emit = defineEmits(['update:offset'])
 
@@ -29,25 +29,35 @@ const dragStartX = ref(0)
 const dragStartOffset = ref(0)
 const dragging = ref(false)
 
-const pxPerMs = 0.1 // 1ms = 0.1px (calibrate as needed)
+const pxPerMs = 0.1 // 100px per second = 0.1px per millisecond
 
-onMounted(() => {
-  if (!props.audioUrl) return
+const initWavesurfer = () => {
+  if (!props.audioUrl || !waveform.value) return
+  if (wavesurfer.value) wavesurfer.value.destroy()
+
   wavesurfer.value = WaveSurfer.create({
     container: waveform.value,
-    waveColor: '#334155',
-    progressColor: '#22d3ee',
+    waveColor: props.waveColor,
+    progressColor: props.progressColor,
     cursorColor: 'transparent',
-    height: 80,
+    height: 96,
     interact: false,
-    responsive: true,
+    minPxPerSec: 100, // force exactly same zoom scale for sync matching
     barWidth: 2,
-    barGap: 1,
-    barRadius: 2,
+    barGap: 2,
+    barRadius: 4,
     normalize: true,
     hideScrollbar: true,
   })
   wavesurfer.value.load(props.audioUrl)
+}
+
+onMounted(() => {
+  initWavesurfer()
+})
+
+watch(() => props.audioUrl, () => {
+  initWavesurfer()
 })
 
 onBeforeUnmount(() => {
@@ -60,13 +70,15 @@ const onDragStart = (e) => {
   dragStartOffset.value = props.offset
   document.body.style.cursor = 'grabbing'
 }
+
 const onDragMove = (e) => {
   if (!dragging.value) return
   const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX
   const dx = clientX - dragStartX.value
-  const newOffset = dragStartOffset.value + dx * pxPerMs
+  const newOffset = dragStartOffset.value + dx / pxPerMs
   emit('update:offset', Math.round(newOffset))
 }
+
 const onDragEnd = () => {
   dragging.value = false
   document.body.style.cursor = ''
@@ -80,17 +92,6 @@ if (typeof window !== 'undefined') {
 }
 </script>
 
-<style scoped>
-.wavesurfer-handle {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 8px;
-  background: #22d3ee;
-  border-radius: 4px;
-  cursor: ew-resize;
-}
-</style>
 
 <!-- Usage:
 <WavesurferWaveform :audio-url="audioUrl" :offset="offset" @update:offset="setOffset" />

@@ -1,0 +1,62 @@
+{
+  "project": "Audio-Video Sync Tool for Musicians",
+  "description": "A Nuxt 3-based web app that lets users sync DAW-recorded audio with phone-shot video. The app is aimed at musicians and creators who want clean, synced content without relying on AI. Phase 2 focuses on enabling upload, manual sync, preview, and export.",
+
+  "techStack": {
+    "frontend": "Nuxt 3 with auto-imports",
+    "ui": "Tailwind CSS v4 + shadcn-vue components",
+    "backend": "None (client-side only for now)",
+    "tools": [
+      "ffmpeg.wasm (or similar) for audio-video merging",
+      "wavesurfer.js or other waveform visualizer"
+    ]
+  },
+
+  "phase": "Phase 2 - Core Functionality",
+
+  "goals": [
+    "Allow user to upload a video (MP4/MOV) and separate audio file (MP3/WAV)",
+    "Show both audio and video waveforms (or simplified timeline tracks)",
+    "Provide manual syncing via slider or time offset (drag audio track to align)",
+    "Preview synced audio and video before export",
+    "Export final merged video using synced audio (via FFmpeg)",
+    "Enable download of exported video"
+  ],
+
+  "nonGoals": [
+    "No AI involved at this stage",
+    "No filters or styling effects yet",
+    "No login/authentication",
+    "No database or backend APIs",
+    "No payment integration"
+  ],
+
+  "components": [
+    {
+      "name": "UploadPanel",
+      "description": "UI component with two upload fields — one for video, one for audio — and validation for file types."
+    },
+    {
+      "name": "WaveformViewer",
+      "description": "Displays visual waveform previews for both audio and video, allows user to drag audio waveform to align timing."
+    },
+    {
+      "name": "SyncControls",
+      "description": "Time offset slider or numerical input to fine-tune alignment between audio and video."
+    },
+    {
+      "name": "PreviewPlayer",
+      "description": "Plays synced audio and video in-browser with current alignment settings."
+    },
+    {
+      "name": "ExportButton",
+      "description": "Triggers FFmpeg.wasm to combine video and synced audio, outputs downloadable video file."
+    }
+  ],
+
+  "notes": [
+    "Store uploaded files and sync settings in memory or state (e.g., Pinia or composables)",
+    "Do not add routing or navigation — single-page functionality is enough for now",
+    "UI should match Phase 1 design, maintain minimal, clean aesthetic"
+  ]
+}

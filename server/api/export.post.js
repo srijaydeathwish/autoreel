@@ -27,6 +27,10 @@ export default defineEventHandler(async (event) => {
       { name: 'video', maxCount: 1 },
       { name: 'audio', maxCount: 1 },
       { name: 'offset', maxCount: 1 },
+      { name: 'trimStart', maxCount: 1 },
+      { name: 'trimEnd', maxCount: 1 },
+      { name: 'cropMode', maxCount: 1 },
+      { name: 'stylePreset', maxCount: 1 },
     ])(event.req, event.res, (err) => {
       if (err) reject(err)
       else resolve()
@@ -45,7 +49,8 @@ export default defineEventHandler(async (event) => {
   const offset = parseInt(fields.offset || '0', 10)
   const trimStart = parseInt(fields.trimStart || '0', 10)
   const trimEnd = parseInt(fields.trimEnd || '0', 10)
-  const isPreview = fields.preview === '1' || fields.preview === 1
+  const cropMode = fields.cropMode || 'fit'
+  const stylePreset = fields.stylePreset || 'original'
 
   // Use local tmp directory
   const localTmp = join(process.cwd(), 'tmp')
@@ -82,29 +87,68 @@ export default defineEventHandler(async (event) => {
     let ffmpegStderr = ''
     await new Promise((resolve, reject) => {
       let command = ffmpeg()
-        .input(videoPath)
-        .input(audioForMux)
-        .outputOptions([
+      
+      // Video input (Input index 0)
+      command = command.input(videoPath)
+      
+      // Audio input (Input index 1) with offset rules
+      if (offset > 0) {
+        command = command.input(audioForMux).inputOptions([`-itsoffset ${offset / 1000}`])
+      } else if (offset < 0) {
+        command = command.input(audioForMux).inputOptions([`-ss ${Math.abs(offset) / 1000}`])
+      } else {
+        command = command.input(audioForMux)
+      }
+
+      // Build video filters based on options
+      let filters = []
+      let needsReencode = false
+
+      if (cropMode === 'fill') {
+        // Crop 16:9 or custom horizontal to 9:16 vertical
+        filters.push('crop=ih*9/16:ih')
+        needsReencode = true
+      }
+
+      if (stylePreset === 'warm') {
+        filters.push('eq=gamma_r=1.15:gamma_g=1.0:gamma_b=0.9:contrast=1.05')
+        needsReencode = true
+      } else if (stylePreset === 'cinematic') {
+        filters.push('eq=gamma_r=0.9:gamma_g=0.95:gamma_b=1.15:contrast=1.15:saturation=1.1')
+        needsReencode = true
+      } else if (stylePreset === 'lofi') {
+        filters.push('eq=saturation=0.6:contrast=0.95:brightness=-0.05')
+        needsReencode = true
+      }
+
+      if (filters.length > 0) {
+        command = command.videoFilters(filters.join(','))
+      }
+
+      if (needsReencode) {
+        command = command.outputOptions([
           '-map 0:v:0',
           '-map 1:a:0',
+          '-c:v libx264',
+          '-preset superfast',
           '-c:a aac',
-          '-shortest',
+          '-shortest'
         ])
+      } else {
+        command = command.outputOptions([
+          '-map 0:v:0',
+          '-map 1:a:0',
+          '-c:v copy',
+          '-c:a aac',
+          '-shortest'
+        ])
+      }
+
+      command
         .on('stderr', (line) => { ffmpegStderr += line + '\n' })
         .on('end', resolve)
         .on('error', (err) => { reject(new Error(err.message + '\n' + ffmpegStderr)) })
-
-      if (offset > 0) {
-        command = command.inputOptions([`-itsoffset ${offset / 1000}`])
-      } else if (offset < 0) {
-        command = command.inputOptions([`-ss ${Math.abs(offset) / 1000}`])
-      }
-      if (isPreview) {
-        command = command.videoBitrate('800k').size('?x360').outputOptions(['-c:v libx264'])
-      } else {
-        command = command.outputOptions(['-c:v copy'])
-      }
-      command.save(outputPath)
+        .save(outputPath)
     })
 
     // Stream file back
@@ -124,4 +168,5 @@ export default defineEventHandler(async (event) => {
       unlink(trimmedAudioPath).catch(() => {}),
     ])
   }
-}) 
+})
+ 

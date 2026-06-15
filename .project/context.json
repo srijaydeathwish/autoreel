@@ -1,0 +1,63 @@
+{
+    "app": "AutoReel Studio",
+    "tech_stack": {
+      "frontend": "Nuxt 3 with Tailwind CSS",
+      "backend": "Nuxt Nitro server (handles audio/video processing and sync)"
+    },
+    "feature": "Manual and Automatic Sync of Video + Studio-Quality Audio",
+    "components": {
+      "WaveformViewer": {
+        "description": "Displays waveform of the uploaded studio audio for visual alignment",
+        "problems": [
+          "Contains unnecessary audio playback controls (should be removed)",
+          "Waveform should strictly be for visual dragging/offset, not playback",
+          "Limited drag range on the left/right (sync offset is capped)"
+        ],
+        "ideal_behavior": [
+          "Allow full draggable range across the waveform",
+          "Visually display drag in ms offset (e.g., +200ms, -350ms)",
+          "Optional: Zoom in/out capability if needed"
+        ]
+      },
+      "SyncOffsetSlider": {
+        "description": "Allows manual offset (in ms) between video and studio audio",
+        "problems": [
+          "Limited range for offset",
+          "Should allow larger positive and negative sync ranges"
+        ]
+      },
+      "PreviewPlayer": {
+        "description": "Displays the video and plays video with studio audio after sync is applied",
+        "problems": [
+          "Clicking 'Sync & Play' doesn't apply offset in playback correctly",
+          "Video and audio are still out of sync"
+        ],
+        "expected_behavior": "After clicking 'Sync & Play', audio should be delayed or advanced as per offset, and synced playback should happen"
+      },
+      "AutomaticSync": {
+        "status": "Not implemented",
+        "desired_behavior": [
+          "Use audio fingerprinting to auto-align studio audio with video audio",
+          "Fallback to manual drag and preview if auto-sync fails"
+        ]
+      },
+      "AudioVideoControls": {
+        "problem": "Separate control bars for video and audio create clutter and confusion",
+        "improvement": "Consolidate preview controls into one single player for synced video + audio, avoid separate control bars"
+      }
+    },
+    "feature_request": [
+      "If waveform component is not precise or performant enough, suggest using another library (e.g., wavesurfer.js, waveform-playlist, or a canvas-based solution)",
+      "Allow user to drag waveform handle with snapping (optional)",
+      "Sync logic should be applied server-side and affect preview immediately"
+    ],
+    "goal": "Make syncing intuitive and reliable: Auto-sync when possible, or visual manual drag with immediate preview",
+    "current_pain_points": [
+      "Waveform UI cluttered with controls",
+      "Manual sync offset limited",
+      "Preview not applying sync properly",
+      "Separate video/audio players instead of combined synced view",
+      "No auto-sync yet"
+    ]
+  }
+  
