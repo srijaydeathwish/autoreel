@@ -3,19 +3,20 @@ import { computed } from 'vue'
 import { AVWaveform } from 'vue-audio-visual'
 
 const props = defineProps({
-  audioFile: File,
+  audioFile: Object,
+  label: String
 })
 
-const audioUrl = computed(() =>
-  process.client && props.audioFile
-    ? URL.createObjectURL(props.audioFile)
-    : ''
-)
+const audioUrl = computed(() => {
+  if (!props.audioFile) return ''
+  if (props.audioFile.blobUrl) return props.audioFile.blobUrl
+  return process.client && props.audioFile ? URL.createObjectURL(props.audioFile) : ''
+})
 </script>
 
 <template>
   <div class="bg-gray-800/50 rounded-xl p-6 shadow-lg">
-    <div class="text-white font-semibold mb-2">Audio Waveform</div>
+    <div v-if="label" class="text-white font-semibold mb-2">{{ label }}</div>
     <div v-if="audioUrl">
       <AVWaveform
         :src="audioUrl"

@@ -4,24 +4,50 @@ import { ref } from 'vue'
 const props = defineProps({
   videoFile: File,
   audioFile: File,
-  offset: { type: Number, default: 0 }
+  offset: { type: Number, default: 0 },
+  trimStart: { type: Number, default: 0 },
+  trimEnd: { type: Number, default: 0 }
 })
 const emit = defineEmits(['done'])
 
 const isExporting = ref(false)
 const exportedUrl = ref('')
+const error = ref('')
+const progress = ref(0)
 
 const handleExport = async () => {
   if (!props.videoFile || !props.audioFile) return
+  if (typeof window === 'undefined') {
+    error.value = 'Export only works in the browser.'
+    return
+  }
   isExporting.value = true
   exportedUrl.value = ''
-  // Simulate FFmpeg processing delay
-  setTimeout(() => {
-    isExporting.value = false
-    // For now, just emit a dummy URL
-    exportedUrl.value = URL.createObjectURL(props.videoFile)
+  error.value = ''
+  progress.value = 0
+  try {
+    const formData = new FormData()
+    formData.append('video', props.videoFile)
+    formData.append('audio', props.audioFile)
+    formData.append('offset', props.offset)
+    formData.append('trimStart', props.trimStart)
+    formData.append('trimEnd', props.trimEnd)
+
+    // Use fetch to POST to the server API
+    const response = await fetch('/api/export', {
+      method: 'POST',
+      body: formData
+    })
+    if (!response.ok) throw new Error(await response.text())
+    // Download the file as a blob
+    const blob = await response.blob()
+    exportedUrl.value = URL.createObjectURL(blob)
     emit('done', exportedUrl.value)
-  }, 2000)
+  } catch (e) {
+    error.value = e.message || 'Export failed.'
+  } finally {
+    isExporting.value = false
+  }
 }
 </script>
 
@@ -43,6 +69,7 @@ const handleExport = async () => {
     >
       Download Exported Video
     </a>
-    <div v-if="isExporting" class="mt-2 text-xs text-gray-400">(Simulating FFmpeg.wasm processing...)</div>
+    <div v-if="isExporting" class="mt-2 text-xs text-gray-400">Processing on server...</div>
+    <div v-if="error" class="mt-2 text-xs text-red-400">{{ error }}</div>
   </div>
 </template> 

@@ -11,7 +11,7 @@ export default {
 </script>
 
 <style>
-:root {
+/* :root {
   --font-sans: "Poppins", sans-serif;
-}
+} */
 </style>
