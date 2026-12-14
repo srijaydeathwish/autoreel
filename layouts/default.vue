@@ -1,98 +1,98 @@
+<script setup>
+import { computed } from 'vue'
+
+const route = useRoute()
+const isHomePage = computed(() => route.path === '/')
+</script>
+
 <template>
-  <div class="min-h-screen flex flex-col bg-white dark:bg-gray-900">
-    <!-- Header -->
-    <header class="bg-white dark:bg-gray-900/50 shadow-sm border-b border-gray-200 dark:border-gray-800 backdrop-blur-md sticky top-0 z-50">
-      <div class="container mx-auto px-4 py-4">
-        <div class="flex items-center justify-between">
-          <!-- Logo -->
-          <NuxtLink to="/" class="flex items-center space-x-2">
-            <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-              </svg>
-            </div>
-            <span class="text-xl font-bold text-gray-900 dark:text-white">AutoReel Studio</span>
-          </NuxtLink>
-
-          <!-- Navigation -->
-          <nav class="hidden md:flex items-center space-x-8">
-            <NuxtLink to="/" class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">Home</NuxtLink>
-            <NuxtLink to="/upload" class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">Upload</NuxtLink>
-            <a href="#" class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">About</a>
-            <a href="#" class="text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors">Contact</a>
-          </nav>
-
-          <!-- Theme Switcher -->
-          <div class="flex items-center space-x-4">
-            <select v-model="$colorMode.preference" class="w-32 bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-700 rounded-md text-sm text-gray-700 dark:text-gray-200">
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-            
-            <NuxtLink to="/upload" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors">
-              Get Started
-            </NuxtLink>
+  <div class="min-h-screen flex flex-col bg-[#FAFAFA] text-zinc-900 font-sans selection:bg-zinc-950 selection:text-white">
+    <!-- Header (Homepage Only) -->
+    <header
+      v-if="isHomePage"
+      class="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-xl border-b border-zinc-200/80 transition-all duration-300"
+    >
+      <div class="container mx-auto px-6 py-3.5 flex items-center justify-between">
+        <!-- Logo -->
+        <NuxtLink to="/" class="flex items-center gap-3 group">
+          <div class="w-9 h-9 bg-zinc-950 rounded-xl flex items-center justify-center text-white group-hover:bg-red-600 group-hover:scale-105 shadow-md transition-all duration-300">
+            <Icon name="lucide:waves" class="w-5 h-5" />
           </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl font-black text-zinc-950 tracking-tight group-hover:text-red-600 transition-colors">AutoReel</span>
+            <span class="text-[10px] font-black uppercase tracking-widest text-white bg-zinc-950 px-2.5 py-0.5 rounded-full">Studio</span>
+          </div>
+        </NuxtLink>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-5 sm:gap-7">
+          <a
+            href="#how-it-works"
+            class="text-xs font-bold uppercase tracking-wider text-zinc-500 hover:text-zinc-950 transition-colors hidden sm:inline-block"
+          >
+            How It Works
+          </a>
+
+          <a
+            href="#features"
+            class="text-xs font-bold uppercase tracking-wider text-zinc-500 hover:text-zinc-950 transition-colors hidden sm:inline-block"
+          >
+            Features
+          </a>
+
+          <NuxtLink
+            to="/upload"
+            class="group relative bg-zinc-950 hover:bg-red-600 text-white font-black px-5 sm:px-6 py-2.5 rounded-full text-xs uppercase tracking-widest transition-all duration-300 shadow-md hover:shadow-xl hover:scale-105 active:scale-95 flex items-center gap-2"
+          >
+            <span>Launch Studio</span>
+            <Icon name="lucide:arrow-right" class="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+          </NuxtLink>
         </div>
       </div>
     </header>
 
-    <!-- Main Content -->
+    <!-- Main Workspace / Page Content -->
     <main class="flex-1">
       <slot />
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-gray-800 dark:bg-gray-900 text-white">
-      <div class="container mx-auto px-4 py-12">
-        <div class="grid md:grid-cols-4 gap-8">
-          <!-- Company Info -->
-          <div class="col-span-2">
-            <div class="flex items-center space-x-2 mb-4">
-              <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                </svg>
+    <!-- Footer (Homepage Only) -->
+    <footer v-if="isHomePage" class="bg-white border-t border-zinc-200/80 text-zinc-900 py-12">
+      <div class="container mx-auto px-6 space-y-8">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-zinc-200/80">
+          <!-- Logo & Description -->
+          <div class="space-y-2 max-w-md">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-zinc-950 rounded-xl flex items-center justify-center text-white">
+                <Icon name="lucide:waves" class="w-4 h-4" />
               </div>
-              <span class="text-xl font-bold">AutoReel Studio</span>
+              <span class="text-base font-black tracking-tight text-zinc-950">AutoReel Studio</span>
+              <span class="text-[9px] font-black uppercase tracking-widest text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">Public Beta</span>
             </div>
-            <p class="text-gray-400 mb-4 max-w-md">
-              Transform your videos into engaging reels with AI-powered editing. 
-              Upload once, get multiple stunning variations instantly.
+            <p class="text-xs text-zinc-500 font-medium leading-relaxed">
+              Audio-video synchronization for performance clips. Built specifically to replace phone audio with clean studio recordings without traditional editor timelines.
             </p>
           </div>
 
-          <!-- Quick Links -->
-          <div>
-            <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
-            <ul class="space-y-2">
-              <li><NuxtLink to="/" class="text-gray-400 hover:text-white transition-colors">Home</NuxtLink></li>
-              <li><NuxtLink to="/upload" class="text-gray-400 hover:text-white transition-colors">Upload</NuxtLink></li>
-              <li><a href="#" class="text-gray-400 hover:text-white transition-colors">About</a></li>
-              <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Contact</a></li>
-            </ul>
-          </div>
-
-          <!-- Support -->
-          <div>
-            <h3 class="text-lg font-semibold mb-4">Support</h3>
-            <ul class="space-y-2">
-              <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Help Center</a></li>
-              <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
-              <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
-            </ul>
+          <!-- Quick Navigation -->
+          <div class="flex items-center gap-6 text-xs font-bold uppercase tracking-wider text-zinc-600">
+            <a href="#how-it-works" class="hover:text-zinc-950 transition-colors">How It Works</a>
+            <a href="#features" class="hover:text-zinc-950 transition-colors">Features</a>
+            <NuxtLink
+              to="/upload"
+              class="inline-flex items-center gap-1.5 text-zinc-950 hover:text-red-600 font-black transition-colors"
+            >
+              <span>Launch Studio</span>
+              <Icon name="lucide:arrow-right" class="w-3.5 h-3.5" />
+            </NuxtLink>
           </div>
         </div>
 
-        <!-- Copyright -->
-        <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-500">
-          <p>&copy; 2024 AutoReel Studio. All rights reserved.</p>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 font-medium">
+          <p>© 2026 AutoReel Studio. High-fidelity performance clip synchronization.</p>
+          <p class="text-[11px] text-zinc-400">Uploaded media is processed temporarily for your session and scheduled for retention deletion.</p>
         </div>
       </div>
     </footer>
   </div>
-</template>
-<script setup>
-const colorMode = useColorMode()
-</script> 
+</template> 

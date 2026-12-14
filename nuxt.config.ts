@@ -12,8 +12,11 @@ export default defineNuxtConfig({
     '@nuxtjs/color-mode',
     'motion-v/nuxt'
   ],
-  css: ['~/assets/css/tailwind.css'],
+  css: ['~/assets/css/tailwind.css', 'plyr/dist/plyr.css'],
   vite: {
+    server: {
+      allowedHosts: ['.ngrok-free.app']
+    },
     plugins: [
       tailwindcss(),
     ],
@@ -25,7 +28,24 @@ export default defineNuxtConfig({
   colorMode: {
     classSuffix: ''
   },
-   nitro: {
+  nitro: {
     preset: 'node-server'
-   }
+  },
+  fonts: {
+    providers: {
+      fontshare: false
+    },
+    families: [
+      {
+        name: 'DM Sans',
+        provider: 'google',
+        weights: ['400', '500', '600', '700', '800', '900'],
+      },
+      {
+        name: 'Playfair Display',
+        provider: 'google',
+        weights: ['400'],
+      },
+    ],
+  }
 })

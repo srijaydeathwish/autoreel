@@ -25,6 +25,7 @@
     "motion-v": "^1.5.0",
     "multer": "^2.0.2",
     "nuxt": "^3.17.6",
+    "plyr": "^3.8.4",
     "reka-ui": "^2.3.2",
     "shadcn-nuxt": "^2.2.0",
     "tailwind-merge": "^3.3.1",

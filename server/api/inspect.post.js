@@ -1,7 +1,7 @@
 import multer from 'multer'
-import ffmpeg from 'fluent-ffmpeg'
 import { unlink } from 'fs/promises'
 import { tmpdir } from 'os'
+import { getVideoDisplaySize, probeMedia } from '../utils/media.js'
 
 const upload = multer({ dest: tmpdir() })
 
@@ -18,7 +18,6 @@ export default defineEventHandler(async (event) => {
     return
   }
 
-  // Parse multi-part form
   await new Promise((resolve, reject) => {
     upload.single('file')(event.req, event.res, (err) => {
       if (err) reject(err)
@@ -36,19 +35,15 @@ export default defineEventHandler(async (event) => {
   const filePath = file.path
 
   try {
-    const metadata = await new Promise((resolve, reject) => {
-      ffmpeg.ffprobe(filePath, (err, data) => {
-        if (err) reject(err)
-        else resolve(data)
-      })
-    })
+    const metadata = await probeMedia(filePath)
 
     const streams = metadata.streams || []
-    const hasAudio = streams.some(s => s.codec_type === 'audio')
-    const hasVideo = streams.some(s => s.codec_type === 'video')
+    const hasAudio = streams.some((s) => s.codec_type === 'audio')
+    const hasVideo = streams.some((s) => s.codec_type === 'video')
 
-    const videoStream = streams.find(s => s.codec_type === 'video')
-    const audioStream = streams.find(s => s.codec_type === 'audio')
+    const videoStream = streams.find((s) => s.codec_type === 'video')
+    const audioStream = streams.find((s) => s.codec_type === 'audio')
+    const display = videoStream ? getVideoDisplaySize(videoStream) : null
 
     const responseData = {
       format: metadata.format.format_name,
@@ -59,15 +54,19 @@ export default defineEventHandler(async (event) => {
       hasVideo,
       video: videoStream ? {
         codec: videoStream.codec_name,
-        width: videoStream.width,
-        height: videoStream.height,
+        width: display.width,
+        height: display.height,
+        orientation: display.orientation,
+        rotation: display.rotation,
+        codedWidth: display.codedWidth,
+        codedHeight: display.codedHeight,
         frameRate: videoStream.r_frame_rate,
       } : null,
       audio: audioStream ? {
         codec: audioStream.codec_name,
         sampleRate: parseInt(audioStream.sample_rate || 0, 10),
         channels: audioStream.channels,
-      } : null
+      } : null,
     }
 
     event.res.setHeader('Content-Type', 'application/json')

@@ -143,7 +143,7 @@ const formatDuration = (seconds) => {
             </h4>
             <p class="text-xs text-zinc-500 mt-1">MP4 or MOV, up to 500MB</p>
           </div>
-          <input ref="videoInput" type="file" accept="video/*" class="hidden" @change="handleVideoSelect">
+          <input ref="videoInput" type="file" accept="video/*,video/quicktime,video/mp4,video/x-m4v,.mov,.mp4,.m4v,.webm,.mkv,.avi" class="hidden" @change="handleVideoSelect">
         </div>
 
         <!-- Video Selection Status -->
@@ -172,7 +172,7 @@ const formatDuration = (seconds) => {
             <div class="grid grid-cols-2 gap-2">
               <div><span class="text-zinc-500">Format:</span> {{ videoInspection.format }}</div>
               <div><span class="text-zinc-500">Duration:</span> {{ formatDuration(videoInspection.duration) }}</div>
-              <div><span class="text-zinc-500">Resolution:</span> {{ videoInspection.video ? `${videoInspection.video.width}x${videoInspection.video.height}` : 'N/A' }}</div>
+              <div><span class="text-zinc-500">Resolution:</span> {{ videoInspection.video ? `${videoInspection.video.width}×${videoInspection.video.height}${videoInspection.video.orientation === 'portrait' ? ' (portrait)' : ''}` : 'N/A' }}</div>
               <div><span class="text-zinc-500">FPS:</span> {{ videoInspection.video ? videoInspection.video.frameRate : 'N/A' }}</div>
             </div>
 
@@ -212,7 +212,7 @@ const formatDuration = (seconds) => {
             </h4>
             <p class="text-xs text-zinc-500 mt-1">MP3, WAV or FLAC, up to 100MB</p>
           </div>
-          <input ref="audioInput" type="file" accept="audio/*" class="hidden" @change="handleAudioSelect">
+          <input ref="audioInput" type="file" accept="audio/*,video/*,audio/wav,audio/x-wav,audio/mp3,audio/mpeg,audio/aac,audio/flac,audio/m4a,.wav,.mp3,.aac,.flac,.m4a,.mov,.mp4,.m4v,.webm" class="hidden" @change="handleAudioSelect">
         </div>
 
         <!-- Audio Selection Status -->
